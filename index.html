@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MNS MS Paint Simulator - Primary 1</title>
+  <style>
+    :root {
+      --bg-dark: #191238;
+      --panel-bg: #2b2353;
+      --panel-border: #443b78;
+      --panel-inner: #1f1940;
+      --accent-yellow: #ffb800;
+      --accent-orange: #ff7b00;
+      --accent-green: #00e676;
+      --accent-cyan: #00e5ff;
+      --accent-pink: #ff2a7a;
+      --accent-purple: #9d4edd;
+      --text-white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #2e1e69 0%, #160f33 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text-white);
+    }
+
+    .game-container {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      padding: 8px 16px;
+      gap: 6px;
+    }
+
+    /* TOP HEADER */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .stage-pill-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 auto;
+    }
+
+    .stage-badge {
+      background: linear-gradient(180deg, var(--accent-yellow), var(--accent-orange));
+      color: #3b1700;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 14px;
+      border-radius: 12px 12px 0 0;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: -4px;
+      z-index: 2;
+    }
+
+    .stage-name-box {
+      background: var(--panel-inner);
+      border: 3px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 5px 22px;
+      min-width: 320px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: inset 0 3px 6px rgba(0,0,0,0.5);
+    }
+
+    .nav-arrow-btn {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(180deg, #5c4eb5, #352b6d);
+      border: 2px solid #7567d9;
+      border-radius: 10px;
+      color: var(--accent-green);
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1e1745;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-arrow-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1e1745; }
+
+    .stats-pill {
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      padding: 5px 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--accent-yellow);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ARCADE TOOLBAR */
+    .arcade-toolbar {
+      background: var(--panel-bg);
+      border: 3px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+      flex-shrink: 0;
+    }
+
+    .tool-section {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .circle-tool-btn {
+      width: 48px;
+      height: 48px;
+      background: radial-gradient(circle, #383063 60%, #201a40 100%);
+      border: 3px solid #584c93;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 0 #15102e;
+      transition: all 0.1s;
+    }
+    .circle-tool-btn.active {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px var(--accent-cyan);
+      background: radial-gradient(circle, #2d4375 60%, #1b2649 100%);
+      transform: translateY(2px);
+    }
+    .circle-tool-btn:active { transform: translateY(3px); }
+
+    .action-btn {
+      background: #2a2254;
+      border: 2px solid #50448a;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 9px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #161036;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .action-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .action-btn:not(:disabled):active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #161036;
+    }
+
+    .btn-save {
+      background: linear-gradient(180deg, #00e5ff, #0091ea);
+      color: #002f4f;
+      border: 2px solid #80d8ff;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 6px 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #005b9f;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-save:active { transform: translateY(2px); box-shadow: 0 1px 0 #005b9f; }
+
+    .shapes-grid-capsule {
+      background: var(--panel-inner);
+      border: 2px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 4px 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 30px);
+      gap: 4px;
+    }
+
+    .shape-item-btn {
+      width: 30px;
+      height: 30px;
+      background: #2f2759;
+      border: 1px solid #4a3e87;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .shape-item-btn:hover { background: #443880; }
+    .shape-item-btn.active {
+      background: var(--accent-purple);
+      border-color: #d187ff;
+      box-shadow: 0 0 8px #9d4edd;
+    }
+
+    .color-pill-container {
+      background: var(--panel-inner);
+      border: 2px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 4px 6px;
+      display: grid;
+      grid-template-columns: repeat(8, 16px);
+      gap: 3px;
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #201a40;
+      cursor: pointer;
+    }
+    .color-dot.selected {
+      transform: scale(1.3);
+      border-color: #ffffff;
+      box-shadow: 0 0 6px #fff;
+    }
+
+    .btn-ribbon {
+      background: linear-gradient(180deg, #ffb300, #ff6b00);
+      color: #3d1400;
+      border: 2px solid #ffe082;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 7px 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #9c3f00;
+      text-transform: uppercase;
+    }
+    .btn-ribbon:active { transform: translateY(3px); box-shadow: 0 1px 0 #9c3f00; }
+
+    .btn-clear {
+      background: linear-gradient(180deg, #ff4081, #d81b60);
+      color: #fff;
+      border: 2px solid #ff80ab;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 10px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #880e4f;
+    }
+
+    /* SUB-BAR OBJECTIVES */
+    .sub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(31, 25, 64, 0.8);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+
+    .req-list {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-tag {
+      background: #2b2353;
+      border: 1px solid #443b78;
+      color: #8c82be;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-tag.done {
+      background: rgba(0, 230, 118, 0.25);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    /* WORKSPACE */
+    .workspace {
+      flex: 1;
+      display: flex;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .canvas-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--panel-bg);
+      border: 3px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 6px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+
+    .panel-header-badge {
+      background: #1f1940;
+      border: 2px solid #4d4285;
+      color: var(--accent-cyan);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 12px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      background: #110d24;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    canvas {
+      background-color: #ffffff;
+      border-radius: 6px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* MODALS & OVERLAYS */
+    #start-screen, #modal, #completion-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 10, 31, 0.94);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+    }
+    #modal, #completion-modal { display: none; z-index: 250; }
+
+    .arcade-card {
+      background: linear-gradient(180deg, #372d6b 0%, #201944 100%);
+      border: 4px solid #6353b0;
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+      max-width: 440px;
+      width: 92%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .school-logo-start {
+      width: 120px;
+      height: auto;
+      object-fit: contain;
+      margin-bottom: 16px;
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    }
+
+    .ribbon-banner {
+      background: linear-gradient(180deg, var(--accent-pink), #c2185b);
+      color: white;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 5px 22px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .score-glow {
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--accent-yellow);
+      text-shadow: 0 0 12px rgba(255, 184, 0, 0.6);
+      margin: 4px 0;
+    }
+
+    /* FORM & LEADERBOARD STYLES */
+    .form-group-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .input-field {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--panel-border);
+      background: #110d24;
+      color: #fff;
+      font-size: 12.5px;
+      text-align: center;
+      outline: none;
+    }
+    .input-field:focus { border-color: var(--accent-cyan); }
+
+    .leaderboard-box {
+      width: 100%;
+      background: var(--panel-inner);
+      border: 2px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 6px;
+      margin: 10px 0;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .leaderboard-header {
+      display: grid;
+      grid-template-columns: 28px 1fr 60px 65px;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #8c82be;
+      border-bottom: 1px solid #3d336d;
+      text-align: left;
+    }
+
+    .leaderboard-entry {
+      display: grid;
+      grid-template-columns: 28px 1fr 60px 65px;
+      align-items: center;
+      padding: 5px 6px;
+      font-size: 11.5px;
+      border-bottom: 1px solid #281f52;
+      text-align: left;
+    }
+    .leaderboard-entry:last-child { border-bottom: none; }
+    .leaderboard-entry.top { color: var(--accent-yellow); font-weight: bold; }
+
+    .badge-class {
+      background: #392e6e;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      color: var(--accent-cyan);
+      display: inline-block;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div class="arcade-card">
+    <img src="https://www.mns.sch.id/build/assets/logo-rotate-zUB2WBpJ.png" alt="Multimedia Nusantara School" class="school-logo-start">
+    <div class="ribbon-banner">MS PAINT OBJECTIVE ARENA</div>
+    <p style="font-size: 13px; color: #b9b3e3; margin: 8px 0 18px; line-height: 1.4;">
+      Replicate the target image on the <strong>LEFT</strong> screen! <br>
+      Match shapes and colors to achieve maximum score across all 15 stages.
+    </p>
+    <button class="btn-ribbon" style="font-size: 15px; padding: 10px 32px;" onclick="startGame()">▶ START GAME</button>
+  </div>
+</div>
+
+<div class="game-container">
+  <!-- TOP BAR -->
+  <div class="header-bar">
+    <button class="nav-arrow-btn" onclick="prevMission()">◀</button>
+
+    <div class="stage-pill-container">
+      <div class="stage-badge" id="stage-badge">STAGE 01</div>
+      <div class="stage-name-box">
+        <span id="mission-name">THE RED SUN</span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 6px; align-items: center;">
+      <button class="nav-arrow-btn" id="audio-btn" title="Toggle Music" onclick="toggleAudio()" style="font-size: 14px; width: 36px;">🔊</button>
+      <div class="stats-pill">
+        <span>⭐</span>
+        <span id="stars-display">0 / 45 STARS</span>
+      </div>
+      <button class="nav-arrow-btn" onclick="nextMission()">▶</button>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="arcade-toolbar">
+    <!-- Action Tools -->
+    <div class="tool-section">
+      <button class="circle-tool-btn active" id="tool-pencil" title="Pencil" onclick="setBasicTool('pencil')">✏️</button>
+      <button class="circle-tool-btn" id="tool-bucket" title="Bucket" onclick="setBasicTool('bucket')">🪣</button>
+      <button class="circle-tool-btn" id="tool-eraser" title="Eraser" onclick="setBasicTool('eraser')">
+        <svg width="26" height="26" viewBox="0 0 100 100" style="display: block;">
+          <line x1="5" y1="92" x2="72" y2="92" stroke="#000000" stroke-width="8" stroke-linecap="round" />
+          <g transform="rotate(-45 50 50)">
+            <path d="M 32 15 L 68 15 Q 74 15 74 22 L 74 58 L 26 58 L 26 22 Q 26 15 32 15 Z" fill="#eb5a46" stroke="#000000" stroke-width="6" stroke-linejoin="round" />
+            <path d="M 26 58 L 74 58 L 74 78 Q 74 85 68 85 L 32 85 Q 26 85 26 78 Z" fill="#ffc75f" stroke="#000000" stroke-width="6" stroke-linejoin="round" />
+            <line x1="26" y1="58" x2="74" y2="58" stroke="#000000" stroke-width="6" />
+          </g>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Undo, Redo & Save Action Buttons -->
+    <div class="tool-section">
+      <button class="action-btn" id="btn-undo" title="Undo (Ctrl+Z)" onclick="undo()" disabled>↶ Undo</button>
+      <button class="action-btn" id="btn-redo" title="Redo (Ctrl+Y)" onclick="redo()" disabled>↷ Redo</button>
+      <button class="btn-save" title="Save Image (PNG)" onclick="saveDrawing()">💾 Save</button>
+    </div>
+
+    <!-- Shapes Gallery -->
+    <div class="tool-section">
+      <div class="shapes-grid-capsule">
+        <button class="shape-item-btn" id="shape-line" title="Line" onclick="setShape('line')">╱</button>
+        <button class="shape-item-btn" id="shape-circle" title="Perfect Circle" onclick="setShape('circle')">⭕</button>
+        <button class="shape-item-btn" id="shape-rect" title="Rectangle" onclick="setShape('rect')">⬜</button>
+        <button class="shape-item-btn" id="shape-triangle" title="Triangle" onclick="setShape('triangle')">▲</button>
+        <button class="shape-item-btn" id="shape-rtriangle" title="Right Triangle" onclick="setShape('rtriangle')">⊿</button>
+        <button class="shape-item-btn" id="shape-diamond" title="Diamond" onclick="setShape('diamond')">◆</button>
+        <button class="shape-item-btn" id="shape-star" title="Star" onclick="setShape('star')">⭐</button>
+        <button class="shape-item-btn" id="shape-arrowR" title="Right Arrow" onclick="setShape('arrowR')">➔</button>
+        <button class="shape-item-btn" id="shape-arrowU" title="Up Arrow" onclick="setShape('arrowU')">⬆</button>
+        <button class="shape-item-btn" id="shape-heart" title="Heart" onclick="setShape('heart')">♥</button>
+      </div>
+    </div>
+
+    <!-- Color Palette -->
+    <div class="tool-section">
+      <div class="color-pill-container" id="palette"></div>
+    </div>
+
+    <!-- Clear & Submit -->
+    <div class="tool-section">
+      <button class="btn-clear" onclick="clearUserCanvas()">🗑️ Clear</button>
+      <button class="btn-ribbon" onclick="evaluateDrawing()">⭐ Check Score</button>
+    </div>
+  </div>
+
+  <!-- OBJECTIVE SUB-BAR -->
+  <div class="sub-bar">
+    <div style="color: #e0dbff;">
+      <strong>Goal:</strong> <span id="mission-desc">Loading...</span>
+    </div>
+    <div class="req-list">
+      <span style="color: #8c82be;">Required for this Stage:</span>
+      <div id="required-badges-container" style="display: flex; gap: 3px;"></div>
+    </div>
+  </div>
+
+  <!-- WORKSPACE -->
+  <div class="workspace">
+    <div class="canvas-panel">
+      <div class="panel-header-badge">YOUR DRAWING CANVAS (DRAW HERE)</div>
+      <div class="canvas-wrapper" id="userWrapper">
+        <canvas id="userCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="canvas-panel">
+      <div class="panel-header-badge" style="color: var(--accent-yellow);">TARGET MASTER (EXAMPLE)</div>
+      <div class="canvas-wrapper" id="targetWrapper">
+        <canvas id="targetCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE RESULT MODAL -->
+<div id="modal">
+  <div class="arcade-card" style="width: 360px;">
+    <div class="ribbon-banner" id="grade-text">MISSION CLEAR!</div>
+    <div class="score-glow" id="score-text">0%</div>
+    <div id="stars-awarded" style="font-size: 24px; margin: 4px 0;">⭐⭐⭐</div>
+    <p id="feedback-text" style="font-size: 12.5px; color: #b9b3e3; margin: 8px 0 16px;"></p>
+    <div style="display: flex; gap: 8px; justify-content: center;">
+      <button class="btn-clear" style="padding: 8px 16px;" onclick="closeModal()">Try Again 🔄</button>
+      <button class="btn-save" style="padding: 8px 14px;" onclick="saveDrawing()">💾 Save Art</button>
+      <button class="btn-ribbon" id="btn-next-stage" onclick="handleNextStageClick()">Next Stage ➔</button>
+    </div>
+  </div>
+</div>
+
+<!-- ALL STAGES COMPLETED POPUP & LEADERBOARD -->
+<div id="completion-modal">
+  <div class="arcade-card" style="max-width: 440px;">
+    <div class="ribbon-banner" style="background: linear-gradient(180deg, #00e676, #00897b);">🏆 ALL STAGES CLEARED! 🏆</div>
+    <p style="font-size: 12.5px; color: #b9b3e3; margin-top: 2px;">Amazing work! You completed all 15 stages!</p>
+    
+    <div style="margin: 8px 0 10px;">
+      <span style="font-size: 12px; color: #80d8ff; font-weight: bold; letter-spacing: 0.5px;">TOTAL STARS COLLECTED:</span>
+      <div class="score-glow" id="final-total-stars" style="font-size: 32px;">0 / 45 ⭐</div>
+    </div>
+
+    <!-- Nama & Kelas Form -->
+    <div id="submit-score-section" style="width: 100%;">
+      <div class="form-group-row">
+        <input type="text" id="player-name" class="input-field" placeholder="Nama Lengkap / Panggilan" maxlength="16" style="flex: 2;">
+        <input type="text" id="player-class" class="input-field" placeholder="Kelas (e.g. 1-A)" maxlength="8" style="flex: 1;">
+      </div>
+      <button class="btn-ribbon" style="width: 100%; margin-bottom: 8px; font-size: 12px; padding: 8px;" onclick="submitLeaderboardScore()">Submit to Leaderboard</button>
+    </div>
+
+    <!-- Leaderboard Table -->
+    <div style="font-size: 12px; font-weight: bold; color: var(--accent-yellow); margin-top: 2px;">🏆 TOP HIGHEST STARS LEADERBOARD</div>
+    <div class="leaderboard-box">
+      <div class="leaderboard-header">
+        <span>#</span>
+        <span>Nama</span>
+        <span style="text-align: center;">Kelas</span>
+        <span style="text-align: right;">Stars</span>
+      </div>
+      <div id="leaderboard-list">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; justify-content: center; width: 100%; margin-top: 4px;">
+      <button class="btn-clear" onclick="restartEntireGame()">Play Again 🔄</button>
+      <button class="btn-save" onclick="document.getElementById('completion-modal').style.display = 'none';">Review Stages 🎨</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let audioCtx = null;
+  let isMuted = false;
+  let bgmTimer = null;
+  let bgmStep = 0;
+
+  const bgmNotes = [
+    261.63, 329.63, 392.00, 523.25, 392.00, 329.63,
+    293.66, 349.23, 440.00, 587.33, 440.00, 349.23,
+    329.63, 392.00, 493.88, 659.25, 493.88, 392.00,
+    392.00, 493.88, 587.33, 783.99, 587.33, 493.88
+  ];
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      startBGM();
+    }
+  }
+
+  function playTone(freq, type, duration, gainVal = 0.05) {
+    if (isMuted || !audioCtx) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch(e) {}
+  }
+
+  function startBGM() {
+    if (bgmTimer) clearInterval(bgmTimer);
+    bgmTimer = setInterval(() => {
+      if (!isMuted && audioCtx) {
+        const freq = bgmNotes[bgmStep % bgmNotes.length];
+        playTone(freq, 'triangle', 0.18, 0.02);
+        bgmStep++;
+      }
+    }, 220);
+  }
+
+  function playSound(type) {
+    if (!audioCtx || isMuted) return;
+    if (type === 'draw') playTone(440 + Math.random() * 80, 'sine', 0.05, 0.015);
+    if (type === 'fill') playTone(587.33, 'square', 0.12, 0.04);
+    if (type === 'click') playTone(880, 'triangle', 0.06, 0.03);
+    if (type === 'undo') playTone(330, 'sawtooth', 0.08, 0.04);
+    if (type === 'save') {
+      playTone(523.25, 'sine', 0.1, 0.04);
+      setTimeout(() => playTone(659.25, 'sine', 0.15, 0.04), 100);
+    }
+    if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+        setTimeout(() => playTone(f, 'square', 0.2, 0.05), i * 110);
+      });
+    }
+  }
+
+  function toggleAudio() {
+    isMuted = !isMuted;
+    document.getElementById('audio-btn').innerText = isMuted ? '🔇' : '🔊';
+  }
+
+  const targetCanvas = document.getElementById('targetCanvas');
+  const targetCtx = targetCanvas.getContext('2d', { willReadFrequently: true });
+  const userCanvas = document.getElementById('userCanvas');
+  const userCtx = userCanvas.getContext('2d', { willReadFrequently: true });
+
+  let currentTool = 'pencil';
+  let currentShape = 'rect';
+  let currentColor = '#000000';
+  let isDrawing = false;
+  let startX = 0, startY = 0;
+  let snapshot = null;
+  let currentMissionIndex = 0;
+
+  const stageStars = new Array(15).fill(0);
+  const usedTools = { pencil: false, shape: false, bucket: false, eraser: false };
+
+  const undoStack = [];
+  const redoStack = [];
+  const MAX_HISTORY = 20;
+
+  function saveState() {
+    if (userCanvas.width === 0 || userCanvas.height === 0) return;
+    const imgData = userCtx.getImageData(0, 0, userCanvas.width, userCanvas.height);
+    undoStack.push(imgData);
+    if (undoStack.length > MAX_HISTORY) undoStack.shift();
+    redoStack.length = 0;
+    updateUndoRedoButtons();
+  }
+
+  function undo() {
+    if (undoStack.length <= 1) return;
+    const current = undoStack.pop();
+    redoStack.push(current);
+    const previous = undoStack[undoStack.length - 1];
+    userCtx.putImageData(previous, 0, 0);
+    playSound('undo');
+    updateUndoRedoButtons();
+  }
+
+  function redo() {
+    if (redoStack.length === 0) return;
+    const next = redoStack.pop();
+    undoStack.push(next);
+    userCtx.putImageData(next, 0, 0);
+    playSound('click');
+    updateUndoRedoButtons();
+  }
+
+  function updateUndoRedoButtons() {
+    document.getElementById('btn-undo').disabled = undoStack.length <= 1;
+    document.getElementById('btn-redo').disabled = redoStack.length === 0;
+  }
+
+  function saveDrawing() {
+    playSound('save');
+    const link = document.createElement('a');
+    const stageNum = (currentMissionIndex + 1).toString().padStart(2, '0');
+    const missionName = missions[currentMissionIndex].title.replace(/\s+/g, '_');
+    link.download = `MNS_Paint_Stage_${stageNum}_${missionName}.png`;
+    link.href = userCanvas.toDataURL('image/png');
+    link.click();
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undo();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      redo();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveDrawing();
+    }
+  });
+
+  const colors = [
+    '#000000', '#787878', '#790300', '#757a01', '#007902', '#007778', '#0a0078', '#7b0077',
+    '#ffffff', '#cccccc', '#ff0000', '#ffff00', '#00ff01', '#00ffff', '#0000ff', '#ff00fe'
+  ];
+
+  const paletteEl = document.getElementById('palette');
+  colors.forEach((c, idx) => {
+    const dot = document.createElement('div');
+    dot.className = 'color-dot' + (idx === 0 ? ' selected' : '');
+    dot.style.backgroundColor = c;
+    dot.onclick = () => {
+      playSound('click');
+      document.querySelectorAll('.color-dot').forEach(b => b.classList.remove('selected'));
+      dot.classList.add('selected');
+      currentColor = c;
+      if (currentTool === 'eraser') setBasicTool('pencil');
+    };
+    paletteEl.appendChild(dot);
+  });
+
+  function resizeCanvases() {
+    const wrapper = document.getElementById('userWrapper');
+    const width = wrapper.clientWidth - 10;
+    const height = wrapper.clientHeight - 10;
+
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = userCanvas.width;
+    tempCanvas.height = userCanvas.height;
+    tempCanvas.getContext('2d').drawImage(userCanvas, 0, 0);
+
+    targetCanvas.width = width;
+    targetCanvas.height = height;
+    userCanvas.width = width;
+    userCanvas.height = height;
+
+    clearCanvas(userCtx);
+    userCtx.drawImage(tempCanvas, 0, 0, width, height);
+
+    if (document.getElementById('start-screen').style.display === 'none') {
+      missions[currentMissionIndex].draw(targetCtx, width, height);
+    }
+    
+    undoStack.length = 0;
+    redoStack.length = 0;
+    saveState();
+  }
+
+  window.addEventListener('resize', resizeCanvases);
+
+  function setBasicTool(tool) {
+    playSound('click');
+    currentTool = tool;
+    document.querySelectorAll('.circle-tool-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.shape-item-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById(`tool-${tool}`);
+    if (btn) btn.classList.add('active');
+  }
+
+  function setShape(shape) {
+    playSound('click');
+    currentTool = 'shape';
+    currentShape = shape;
+    document.querySelectorAll('.circle-tool-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.shape-item-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById(`shape-${shape}`);
+    if (btn) btn.classList.add('active');
+  }
+
+  function markToolUsed(toolName) {
+    if (usedTools.hasOwnProperty(toolName)) {
+      usedTools[toolName] = true;
+      const badge = document.getElementById(`req-badge-${toolName}`);
+      if (badge) badge.classList.add('done');
+    }
+  }
+
+  function startGame() {
+    initAudio();
+    playSound('click');
+    document.getElementById('start-screen').style.display = 'none';
+    resizeCanvases();
+    loadMission(0);
+    updateTotalStarsDisplay();
+  }
+
+  function getPos(e) {
+    const rect = userCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: Math.floor(clientX - rect.left),
+      y: Math.floor(clientY - rect.top)
+    };
+  }
+
+  function handleStart(e) {
+    const { x, y } = getPos(e);
+    startX = x;
+    startY = y;
+
+    if (currentTool === 'bucket') {
+      floodFill(userCtx, startX, startY, hexToRgb(currentColor));
+      markToolUsed('bucket');
+      playSound('fill');
+      saveState();
+      return;
+    }
+
+    isDrawing = true;
+    snapshot = userCtx.getImageData(0, 0, userCanvas.width, userCanvas.height);
+
+    if (currentTool === 'pencil' || currentTool === 'eraser') {
+      userCtx.beginPath();
+      userCtx.moveTo(startX, startY);
+      userCtx.lineCap = 'round';
+      userCtx.lineJoin = 'round';
+      userCtx.lineWidth = currentTool === 'eraser' ? 20 : 3;
+      userCtx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : currentColor;
+      markToolUsed(currentTool);
+      playSound('draw');
+    }
+  }
+
+  function handleMove(e) {
+    if (!isDrawing) return;
+    const { x, y } = getPos(e);
+
+    if (currentTool === 'pencil' || currentTool === 'eraser') {
+      userCtx.lineTo(x, y);
+      userCtx.stroke();
+    } else if (currentTool === 'shape') {
+      userCtx.putImageData(snapshot, 0, 0);
+      userCtx.lineWidth = 3;
+      userCtx.strokeStyle = currentColor;
+      userCtx.fillStyle = currentColor;
+      drawShapePath(userCtx, currentShape, startX, startY, x, y, false, true);
+      markToolUsed('shape');
+    }
+  }
+
+  function handleEnd() { 
+    if (isDrawing) {
+      isDrawing = false;
+      if (currentTool === 'shape') {
+        const lastSnapshot = snapshot;
+        userCtx.putImageData(lastSnapshot, 0, 0);
+        userCtx.lineWidth = 3;
+        userCtx.strokeStyle = currentColor;
+        userCtx.fillStyle = currentColor;
+        drawShapePath(userCtx, currentShape, startX, startY, getPos(window.event || {}).x || startX, getPos(window.event || {}).y || startY, false, false);
+      }
+      saveState();
+    }
+  }
+
+  userCanvas.addEventListener('mousedown', handleStart);
+  userCanvas.addEventListener('mousemove', handleMove);
+  window.addEventListener('mouseup', handleEnd);
+
+  userCanvas.addEventListener('touchstart', handleStart);
+  userCanvas.addEventListener('touchmove', handleMove);
+  window.addEventListener('touchend', handleEnd);
+
+  function drawShapePath(ctx, shape, x1, y1, x2, y2, fill = false, isPreview = false) {
+    ctx.save();
+    ctx.beginPath();
+    const w = x2 - x1;
+    const h = y2 - y1;
+
+    if (shape === 'line') {
+      ctx.moveTo(x1, y1); 
+      ctx.lineTo(x2, y2);
+    } else if (shape === 'rect') {
+      ctx.rect(x1, y1, w, h);
+    } else if (shape === 'circle') {
+      const size = Math.max(Math.abs(w), Math.abs(h));
+      const radius = size / 2;
+      const centerX = x1 + (w >= 0 ? radius : -radius);
+      const centerY = y1 + (h >= 0 ? radius : -radius);
+      
+      if (isPreview) {
+        ctx.save();
+        ctx.strokeStyle = '#999999';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.strokeRect(w >= 0 ? x1 : x1 - size, h >= 0 ? y1 : y1 - size, size, size);
+        ctx.restore();
+      }
+
+      ctx.arc(centerX, centerY, Math.max(radius, 1), 0, Math.PI * 2);
+    } else if (shape === 'triangle') {
+      ctx.moveTo(x1 + w / 2, y1); 
+      ctx.lineTo(x2, y2); 
+      ctx.lineTo(x1, y2); 
+      ctx.closePath();
+    } else if (shape === 'rtriangle') {
+      ctx.moveTo(x1, y1); 
+      ctx.lineTo(x1, y2); 
+      ctx.lineTo(x2, y2); 
+      ctx.closePath();
+    } else if (shape === 'diamond') {
+      ctx.moveTo(x1 + w / 2, y1); 
+      ctx.lineTo(x2, y1 + h / 2); 
+      ctx.lineTo(x1 + w / 2, y2); 
+      ctx.lineTo(x1, y1 + h / 2); 
+      ctx.closePath();
+    } else if (shape === 'arrowR') {
+      ctx.moveTo(x1, y1 + h * 0.3); 
+      ctx.lineTo(x1 + w * 0.6, y1 + h * 0.3); 
+      ctx.lineTo(x1 + w * 0.6, y1); 
+      ctx.lineTo(x2, y1 + h / 2); 
+      ctx.lineTo(x1 + w * 0.6, y2); 
+      ctx.lineTo(x1 + w * 0.6, y1 + h * 0.7); 
+      ctx.lineTo(x1, y1 + h * 0.7); 
+      ctx.closePath();
+    } else if (shape === 'arrowU') {
+      ctx.moveTo(x1 + w / 2, y1); 
+      ctx.lineTo(x2, y1 + h * 0.4); 
+      ctx.lineTo(x1 + w * 0.7, y1 + h * 0.4); 
+      ctx.lineTo(x1 + w * 0.7, y2); 
+      ctx.lineTo(x1 + w * 0.3, y2); 
+      ctx.lineTo(x1 + w * 0.3, y1 + h * 0.4); 
+      ctx.lineTo(x1, y1 + h * 0.4); 
+      ctx.closePath();
+    } else if (shape === 'star') {
+      const cx = x1 + w / 2, cy = y1 + h / 2, spikes = 5, outerR = Math.abs(w / 2), innerR = outerR / 2;
+      let rot = Math.PI / 2 * 3, x = cx, y = cy, step = Math.PI / spikes;
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        x = cx + Math.cos(rot) * outerR; 
+        y = cy + Math.sin(rot) * outerR; 
+        ctx.lineTo(x, y); 
+        rot += step;
+        x = cx + Math.cos(rot) * innerR; 
+        y = cy + Math.sin(rot) * innerR; 
+        ctx.lineTo(x, y); 
+        rot += step;
+      }
+      ctx.lineTo(cx, cy - outerR); 
+      ctx.closePath();
+    } else if (shape === 'heart') {
+      const topY = y1 + h * 0.3;
+      ctx.moveTo(x1 + w / 2, y2);
+      ctx.bezierCurveTo(x1, y1 + h * 0.7, x1, y1, x1 + w / 2, topY);
+      ctx.bezierCurveTo(x2, y1, x2, y1 + h * 0.7, x1 + w / 2, y2);
+      ctx.closePath();
+    }
+
+    if (fill) ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function hexToRgb(hex) {
+    const bigint = parseInt(hex.slice(1), 16);
+    return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255, 255];
+  }
+
+  function floodFill(ctx, startX, startY, fillColor) {
+    const imgData = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+    const data = imgData.data;
+    const width = ctx.canvas.width;
+    const height = ctx.canvas.height;
+    const startIdx = (startY * width + startX) * 4;
+    const targetColor = [data[startIdx], data[startIdx+1], data[startIdx+2], data[startIdx+3]];
+
+    if (colorMatch(targetColor, fillColor)) return;
+    const queue = [[startX, startY]];
+    const seen = new Uint8Array(width * height);
+
+    while (queue.length > 0) {
+      const [cx, cy] = queue.pop();
+      const idx = (cy * width + cx) * 4;
+      if (cx < 0 || cx >= width || cy < 0 || cy >= height) continue;
+      if (seen[cy * width + cx]) continue;
+      seen[cy * width + cx] = 1;
+
+      const currColor = [data[idx], data[idx+1], data[idx+2], data[idx+3]];
+      if (colorMatch(currColor, targetColor)) {
+        data[idx] = fillColor[0]; data[idx+1] = fillColor[1]; data[idx+2] = fillColor[2]; data[idx+3] = 255;
+        queue.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function colorMatch(c1, c2) {
+    return Math.abs(c1[0]-c2[0]) < 10 && Math.abs(c1[1]-c2[1]) < 10 && Math.abs(c1[2]-c2[2]) < 10;
+  }
+
+  function clearCanvas(ctx) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  }
+
+  function clearUserCanvas() {
+    playSound('click');
+    clearCanvas(userCtx);
+    saveState();
+  }
+
+  const missions = [
+    {
+      title: "THE RED SUN",
+      badge: "STAGE 01",
+      desc: "Use <strong>Circle Tool</strong> (drag diagonal corner-to-corner) & <strong>Paint Bucket</strong>!",
+      required: ['shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.fillStyle = "#ff0000"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 3;
+        drawShapePath(ctx, 'circle', w * 0.35, h * 0.22, w * 0.65, h * 0.78, true);
+      }
+    },
+    {
+      title: "PENCIL LINE DOODLE",
+      badge: "STAGE 02",
+      desc: "Practice using <strong>Pencil Tool</strong> to draw smooth free lines.",
+      required: ['pencil'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.strokeStyle = "#0000ff"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(w * 0.2, h * 0.5);
+        ctx.bezierCurveTo(w * 0.35, h * 0.2, w * 0.65, h * 0.8, w * 0.8, h * 0.5);
+        ctx.stroke();
+      }
+    },
+    {
+      title: "BLUE RECTANGLE",
+      badge: "STAGE 03",
+      desc: "Use <strong>Rectangle Shape</strong> and fill with blue color.",
+      required: ['shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.fillStyle = "#0000ff"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 3;
+        drawShapePath(ctx, 'rect', w * 0.3, h * 0.25, w * 0.7, h * 0.75, true);
+      }
+    },
+    {
+      title: "SHINY GOLD STAR",
+      badge: "STAGE 04",
+      desc: "Use <strong>Star Tool</strong> and fill it with yellow.",
+      required: ['shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.fillStyle = "#ffff00"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 3;
+        drawShapePath(ctx, 'star', w * 0.3, h * 0.2, w * 0.7, h * 0.8, true);
+      }
+    },
+    {
+      title: "SWEET RED HEART",
+      badge: "STAGE 05",
+      desc: "Draw a heart using <strong>Heart Tool</strong> and fill with red.",
+      required: ['shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.fillStyle = "#ff0000"; ctx.strokeStyle = "#000000"; ctx.lineWidth = 3;
+        drawShapePath(ctx, 'heart', w * 0.3, h * 0.2, w * 0.7, h * 0.8, true);
+      }
+    },
+    {
+      title: "ICE CREAM CONE",
+      badge: "STAGE 06",
+      desc: "Combine <strong>Triangle Shape</strong> with <strong>Circle Shape</strong> and colors!",
+      required: ['shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.fillStyle = "#757a01";
+        ctx.beginPath(); ctx.moveTo(w * 0.36, h * 0.4); ctx.lineTo(w * 0.64, h * 0.4); ctx.lineTo(w * 0.5, h * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ff00fe";
+        drawShapePath(ctx, 'circle', w * 0.36, h * 0.16, w * 0.64, h * 0.52, true);
+      }
+    },
+    {
+      title: "MAGIC CANDY",
+      badge: "STAGE 07",
+      desc: "Use <strong>Circle & Triangle Shapes</strong> and fill with colors.",
+      required: ['shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.fillStyle = "#00ffff";
+        drawShapePath(ctx, 'triangle', w * 0.18, h * 0.32, w * 0.38, h * 0.68, true);
+        drawShapePath(ctx, 'triangle', w * 0.82, h * 0.32, w * 0.62, h * 0.68, true);
+        ctx.fillStyle = "#ff0000";
+        drawShapePath(ctx, 'circle', w * 0.36, h * 0.32, w * 0.64, h * 0.68, true);
+      }
+    },
+    {
+      title: "TRAFFIC LIGHT",
+      badge: "STAGE 08",
+      desc: "Combine <strong>Rectangle</strong> and 3 colored <strong>Circles</strong>.",
+      required: ['shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.fillStyle = "#787878";
+        ctx.fillRect(w * 0.38, h * 0.12, w * 0.24, h * 0.76); ctx.strokeRect(w * 0.38, h * 0.12, w * 0.24, h * 0.76);
+        ctx.fillStyle = "#ff0000"; drawShapePath(ctx, 'circle', w * 0.43, h * 0.16, w * 0.57, h * 0.34, true);
+        ctx.fillStyle = "#ffff00"; drawShapePath(ctx, 'circle', w * 0.43, h * 0.41, w * 0.57, h * 0.59, true);
+        ctx.fillStyle = "#00ff01"; drawShapePath(ctx, 'circle', w * 0.43, h * 0.66, w * 0.57, h * 0.84, true);
+      }
+    },
+    {
+      title: "THE COZY COTTAGE",
+      badge: "STAGE 09",
+      desc: "Use <strong>Rectangle & Triangle Shapes</strong> with colorful fill.",
+      required: ['shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.fillStyle = "#ffff00";
+        ctx.fillRect(w * 0.3, h * 0.45, w * 0.4, h * 0.4); ctx.strokeRect(w * 0.3, h * 0.45, w * 0.4, h * 0.4);
+        ctx.fillStyle = "#ff0000";
+        drawShapePath(ctx, 'triangle', w * 0.25, h * 0.15, w * 0.75, h * 0.45, true);
+        ctx.fillStyle = "#790300";
+        ctx.fillRect(w * 0.44, h * 0.6, w * 0.12, h * 0.25); ctx.strokeRect(w * 0.44, h * 0.6, w * 0.12, h * 0.25);
+      }
+    },
+    {
+      title: "FRIENDLY ROBOT",
+      badge: "STAGE 10",
+      desc: "Use <strong>Rectangle, Circles</strong>, and <strong>Pencil</strong> for antenna details!",
+      required: ['shape', 'pencil', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.beginPath(); ctx.moveTo(w * 0.5, h * 0.2); ctx.lineTo(w * 0.5, h * 0.08); ctx.stroke();
+        ctx.fillStyle = "#ff0000"; drawShapePath(ctx, 'circle', w * 0.46, h * 0.04, w * 0.54, h * 0.12, true);
+        ctx.fillStyle = "#cccccc";
+        ctx.fillRect(w * 0.25, h * 0.2, w * 0.5, h * 0.6); ctx.strokeRect(w * 0.25, h * 0.2, w * 0.5, h * 0.6);
+        ctx.fillStyle = "#00ff01";
+        drawShapePath(ctx, 'circle', w * 0.33, h * 0.32, w * 0.43, h * 0.44, true);
+        drawShapePath(ctx, 'circle', w * 0.57, h * 0.32, w * 0.67, h * 0.44, true);
+        ctx.fillStyle = "#ff0000";
+        ctx.fillRect(w * 0.35, h * 0.62, w * 0.3, h * 0.08); ctx.strokeRect(w * 0.35, h * 0.62, w * 0.3, h * 0.08);
+      }
+    },
+    {
+      title: "THE SPEEDY CAR",
+      badge: "STAGE 11",
+      desc: "Build vehicle shapes with <strong>Rectangles, Circles</strong>, and colors.",
+      required: ['shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.fillStyle = "#0000ff";
+        ctx.fillRect(w * 0.18, h * 0.48, w * 0.64, h * 0.22); ctx.strokeRect(w * 0.18, h * 0.48, w * 0.64, h * 0.22);
+        ctx.fillStyle = "#00ffff";
+        ctx.fillRect(w * 0.35, h * 0.28, w * 0.3, h * 0.2); ctx.strokeRect(w * 0.35, h * 0.28, w * 0.3, h * 0.2);
+        ctx.fillStyle = "#000000";
+        drawShapePath(ctx, 'circle', w * 0.26, h * 0.65, w * 0.38, h * 0.79, true);
+        drawShapePath(ctx, 'circle', w * 0.62, h * 0.65, w * 0.74, h * 0.79, true);
+      }
+    },
+    {
+      title: "SAILING BOAT",
+      badge: "STAGE 12",
+      desc: "Draw sail with <strong>Right Triangle</strong> and mast with <strong>Pencil</strong>!",
+      required: ['shape', 'pencil', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.fillStyle = "#ff0000";
+        drawShapePath(ctx, 'rtriangle', w * 0.48, h * 0.18, w * 0.74, h * 0.58, true);
+        ctx.beginPath(); ctx.moveTo(w * 0.48, h * 0.18); ctx.lineTo(w * 0.48, h * 0.58); ctx.stroke();
+        ctx.fillStyle = "#790300";
+        ctx.beginPath(); ctx.moveTo(w * 0.22, h * 0.58); ctx.lineTo(w * 0.78, h * 0.58); ctx.lineTo(w * 0.66, h * 0.78); ctx.lineTo(w * 0.34, h * 0.78); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    },
+    {
+      title: "GARDEN FLOWER",
+      badge: "STAGE 13",
+      desc: "Use <strong>Pencil</strong> for stem and <strong>Circle Shape</strong> for petals.",
+      required: ['pencil', 'shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.fillStyle = "#007902"; ctx.fillRect(w * 0.48, h * 0.48, w * 0.04, h * 0.38);
+        ctx.fillStyle = "#ff0000";
+        drawShapePath(ctx, 'circle', w * 0.31, h * 0.31, w * 0.45, h * 0.45, true);
+        drawShapePath(ctx, 'circle', w * 0.55, h * 0.31, w * 0.69, h * 0.45, true);
+        drawShapePath(ctx, 'circle', w * 0.43, h * 0.17, w * 0.57, h * 0.31, true);
+        drawShapePath(ctx, 'circle', w * 0.43, h * 0.45, w * 0.57, h * 0.59, true);
+        ctx.fillStyle = "#ffff00";
+        drawShapePath(ctx, 'circle', w * 0.44, h * 0.32, w * 0.56, h * 0.44, true);
+      }
+    },
+    {
+      title: "SPACE ROCKET",
+      badge: "STAGE 14",
+      desc: "Use <strong>Up Arrow Shape</strong> and <strong>Triangle</strong> for thruster flames!",
+      required: ['shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.fillStyle = "#cccccc";
+        drawShapePath(ctx, 'arrowU', w * 0.35, h * 0.12, w * 0.65, h * 0.68, true);
+        ctx.fillStyle = "#00ffff";
+        drawShapePath(ctx, 'circle', w * 0.45, h * 0.4, w * 0.55, h * 0.5, true);
+        ctx.fillStyle = "#ff0000";
+        drawShapePath(ctx, 'triangle', w * 0.42, h * 0.68, w * 0.58, h * 0.88, true);
+      }
+    },
+    {
+      title: "THE ROYAL CROWN",
+      badge: "STAGE 15",
+      desc: "Draw the base with <strong>Pencil</strong> or lines and add <strong>Circle</strong> jewels!",
+      required: ['pencil', 'shape', 'bucket'],
+      draw: (ctx, w, h) => {
+        clearCanvas(ctx);
+        ctx.lineWidth = 3; ctx.strokeStyle = "#000000";
+        ctx.fillStyle = "#ffff00";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.22, h * 0.72); ctx.lineTo(w * 0.78, h * 0.72); ctx.lineTo(w * 0.82, h * 0.35);
+        ctx.lineTo(w * 0.65, h * 0.5); ctx.lineTo(w * 0.5, h * 0.28); ctx.lineTo(w * 0.35, h * 0.5);
+        ctx.lineTo(w * 0.18, h * 0.35);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ff0000"; drawShapePath(ctx, 'circle', w * 0.465, h * 0.545, w * 0.535, h * 0.615, true);
+        ctx.fillStyle = "#0000ff"; drawShapePath(ctx, 'circle', w * 0.305, h * 0.575, w * 0.355, h * 0.625, true);
+        ctx.fillStyle = "#0000ff"; drawShapePath(ctx, 'circle', w * 0.645, h * 0.575, w * 0.695, h * 0.625, true);
+      }
+    }
+  ];
+
+  function getTotalStars() {
+    return stageStars.reduce((acc, curr) => acc + curr, 0);
+  }
+
+  function updateTotalStarsDisplay() {
+    document.getElementById('stars-display').innerText = `${getTotalStars()} / 45 STARS`;
+  }
+
+  function loadMission(index) {
+    currentMissionIndex = (index + missions.length) % missions.length;
+    const mission = missions[currentMissionIndex];
+    document.getElementById('stage-badge').innerText = mission.badge;
+    document.getElementById('mission-name').innerText = mission.title;
+    document.getElementById('mission-desc').innerHTML = mission.desc;
+    mission.draw(targetCtx, targetCanvas.width, targetCanvas.height);
+    clearUserCanvas();
+
+    for (let key in usedTools) usedTools[key] = false;
+    const container = document.getElementById('required-badges-container');
+    container.innerHTML = '';
+    
+    mission.required.forEach(tool => {
+      const span = document.createElement('span');
+      span.className = 'badge-tag';
+      span.id = `req-badge-${tool}`;
+      if (tool === 'eraser') {
+        span.innerHTML = `<svg width="12" height="12" viewBox="0 0 100 100" style="vertical-align:middle;margin-right:2px;"><g transform="rotate(-45 50 50)"><path d="M 32 15 L 68 15 Q 74 15 74 22 L 74 58 L 26 58 L 26 22 Q 26 15 32 15 Z" fill="#eb5a46"/><path d="M 26 58 L 74 58 L 74 78 Q 74 85 68 85 L 32 85 Q 26 85 26 78 Z" fill="#ffc75f"/><line x1="26" y1="58" x2="74" y2="58" stroke="#000" stroke-width="6"/></g></svg> Eraser`;
+      } else {
+        const labels = { pencil: '✏️ Pencil', shape: '📐 Shapes', bucket: '🪣 Bucket' };
+        span.innerText = labels[tool] || tool;
+      }
+      container.appendChild(span);
+    });
+  }
+
+  function nextMission() { playSound('click'); loadMission(currentMissionIndex + 1); }
+  function prevMission() { playSound('click'); loadMission(currentMissionIndex - 1); }
+
+  function handleNextStageClick() {
+    closeModal();
+    if (currentMissionIndex === missions.length - 1) {
+      showCompletionModal();
+    } else {
+      nextMission();
+    }
+  }
+
+  function evaluateDrawing() {
+    playSound('click');
+    const w = targetCanvas.width;
+    const h = targetCanvas.height;
+    const targetData = targetCtx.getImageData(0, 0, w, h).data;
+    const userData = userCtx.getImageData(0, 0, w, h).data;
+    const totalPixels = w * h;
+    
+    let matchingPixels = 0;
+    let foregroundPixels = 0;
+    let foregroundMatch = 0;
+
+    for (let i = 0; i < targetData.length; i += 4) {
+      const isTargetWhite = targetData[i] > 240 && targetData[i+1] > 240 && targetData[i+2] > 240;
+      const rDiff = Math.abs(targetData[i] - userData[i]);
+      const gDiff = Math.abs(targetData[i+1] - userData[i+1]);
+      const bDiff = Math.abs(targetData[i+2] - userData[i+2]);
+      const isColorClose = (rDiff + gDiff + bDiff) < 65;
+
+      if (!isTargetWhite) {
+        foregroundPixels++;
+        if (isColorClose) foregroundMatch++;
+      }
+      if (isColorClose) matchingPixels++;
+    }
+
+    const overallSimilarity = (matchingPixels / totalPixels) * 100;
+    const subjectSimilarity = (foregroundMatch / Math.max(foregroundPixels, 1)) * 100;
+    let finalScore = Math.round((overallSimilarity * 0.4) + (subjectSimilarity * 0.6));
+
+    const mission = missions[currentMissionIndex];
+    const missingRequired = [];
+    mission.required.forEach(tool => {
+      if (!usedTools[tool]) {
+        const labels = { pencil: 'Pencil ✏️', shape: 'Shapes 📐', bucket: 'Bucket 🪣', eraser: 'Eraser 🧼' };
+        missingRequired.push(labels[tool] || tool);
+      }
+    });
+
+    if (missingRequired.length > 0) {
+      finalScore = Math.max(0, finalScore - (missingRequired.length * 10));
+    }
+
+    document.getElementById('modal').style.display = 'flex';
+    document.getElementById('score-text').innerText = `${finalScore}%`;
+
+    const gradeEl = document.getElementById('grade-text');
+    const feedbackEl = document.getElementById('feedback-text');
+    const starsAwardedEl = document.getElementById('stars-awarded');
+    const btnNextStage = document.getElementById('btn-next-stage');
+
+    let starsEarned = 1;
+    if (finalScore >= 75) {
+      playSound('win');
+      starsEarned = 3;
+      gradeEl.innerText = "VICTORY! ⭐⭐⭐";
+      starsAwardedEl.innerText = "⭐⭐⭐";
+    } else if (finalScore >= 50) {
+      starsEarned = 2;
+      gradeEl.innerText = "STAGE CLEAR! ⭐⭐";
+      starsAwardedEl.innerText = "⭐⭐";
+    } else {
+      starsEarned = 1;
+      gradeEl.innerText = "TRY AGAIN! ⭐";
+      starsAwardedEl.innerText = "⭐";
+    }
+
+    if (starsEarned > stageStars[currentMissionIndex]) {
+      stageStars[currentMissionIndex] = starsEarned;
+    }
+    updateTotalStarsDisplay();
+
+    if (currentMissionIndex === missions.length - 1) {
+      btnNextStage.innerText = "Finish Game 🏆";
+    } else {
+      btnNextStage.innerText = "Next Stage ➔";
+    }
+
+    if (missingRequired.length > 0) {
+      feedbackEl.innerHTML = `Good try! <br><span style="color:#ff80ab">Objective Incomplete: Please use required tool(s): <strong>${missingRequired.join(', ')}</strong></span>`;
+    } else {
+      feedbackEl.innerText = "Awesome job! All stage objectives and required tools were fulfilled!";
+    }
+  }
+
+  function closeModal() {
+    playSound('click');
+    document.getElementById('modal').style.display = 'none';
+  }
+
+  function showCompletionModal() {
+    playSound('win');
+    document.getElementById('modal').style.display = 'none';
+    const total = getTotalStars();
+    document.getElementById('final-total-stars').innerText = `${total} / 45 ⭐`;
+    document.getElementById('submit-score-section').style.display = 'block';
+    renderLeaderboard();
+    document.getElementById('completion-modal').style.display = 'flex';
+  }
+
+  function getLeaderboard() {
+    try {
+      return JSON.parse(localStorage.getItem('mns_paint_leaderboard_v2')) || [
+        { name: "Jessica A.", className: "1-A", stars: 45 },
+        { name: "Michael K.", className: "1-B", stars: 42 },
+        { name: "Darren S.", className: "1-A", stars: 38 }
+      ];
+    } catch(e) {
+      return [];
+    }
+  }
+
+  function saveLeaderboard(data) {
+    try {
+      localStorage.setItem('mns_paint_leaderboard_v2', JSON.stringify(data));
+    } catch(e) {}
+  }
+
+  function renderLeaderboard() {
+    const list = getLeaderboard();
+    const container = document.getElementById('leaderboard-list');
+    container.innerHTML = '';
+
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:11px;color:#8c82be;padding:6px;text-align:center;">Belum ada skor tersimpan.</div>';
+      return;
+    }
+
+    list.sort((a, b) => b.stars - a.stars);
+
+    list.slice(0, 10).forEach((entry, idx) => {
+      const row = document.createElement('div');
+      row.className = `leaderboard-entry ${idx === 0 ? 'top' : ''}`;
+      row.innerHTML = `
+        <span><strong>${idx + 1}</strong></span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(entry.name)}">${escapeHtml(entry.name)}</span>
+        <span style="text-align:center;"><span class="badge-class">${escapeHtml(entry.className || '-')}</span></span>
+        <span style="text-align:right;font-weight:bold;">⭐ ${entry.stars}</span>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  function submitLeaderboardScore() {
+    const nameInput = document.getElementById('player-name');
+    const classInput = document.getElementById('player-class');
+    const name = nameInput.value.trim() || 'Murid P1';
+    const className = classInput.value.trim() || '1-A';
+    const total = getTotalStars();
+
+    const list = getLeaderboard();
+    list.push({
+      name: name,
+      className: className,
+      stars: total,
+      date: new Date().toISOString().split('T')[0]
+    });
+    list.sort((a, b) => b.stars - a.stars);
+    saveLeaderboard(list);
+
+    document.getElementById('submit-score-section').style.display = 'none';
+    nameInput.value = '';
+    classInput.value = '';
+    renderLeaderboard();
+    playSound('save');
+  }
+
+  function restartEntireGame() {
+    document.getElementById('completion-modal').style.display = 'none';
+    stageStars.fill(0);
+    updateTotalStarsDisplay();
+    loadMission(0);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+</script>
+
+</body>
+</html>
